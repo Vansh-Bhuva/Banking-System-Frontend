@@ -4,7 +4,8 @@ import authService from "./authService";
 const savedAuth = JSON.parse(localStorage.getItem("auth"));
 
 const initialState = {
-  user: savedAuth || null,
+  user: savedAuth?.user || null,
+  token: savedAuth?.token || null,
   isLoading: false,
   isError: false,
   isSuccess: false,
@@ -50,9 +51,10 @@ const authSlice = createSlice({
 
   reducers: {
     logout: (state) => {
-      state.user = null;
-      localStorage.removeItem("auth");
-    },
+  state.user = null;
+  state.token = null;
+  localStorage.removeItem("auth");
+},
 
     clearAuthState: (state) => {
       state.isLoading = false;
@@ -72,10 +74,11 @@ const authSlice = createSlice({
       })
 
       .addCase(login.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.isSuccess = true;
-        state.user = action.payload;
-      })
+  state.isLoading = false;
+  state.isSuccess = true;
+  state.user = action.payload.user;      // ← nested user
+  state.token = action.payload.token;
+})
 
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;

@@ -6,6 +6,7 @@ import {
   User,
   LogOut,
   X,
+  UserPlus,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -20,7 +21,7 @@ function Sidebar({ isOpen, onClose }) {
   const menuItems = [
     {
       name: "Dashboard",
-      path: "/dashboard",
+      path: "/",
       icon: LayoutDashboard,
     },
     {
@@ -34,8 +35,13 @@ function Sidebar({ isOpen, onClose }) {
       icon: ArrowLeftRight,
     },
     {
-      name: "Payments",
-      path: "/payments",
+      name: "Benificiary",
+      path: "/beneficiaries",
+      icon: UserPlus
+    },
+    {
+      name: "KYC",
+      path: "/kyc",
       icon: Wallet,
     },
     {

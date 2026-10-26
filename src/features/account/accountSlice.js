@@ -13,7 +13,7 @@ export const getAccounts = createAsyncThunk(
   "account/getAccounts",
   async (_, thunkAPI) => {
     try {
-      return await accountService.getAccounts();
+      return await accountService.list();
     } catch (error) {
       return thunkAPI.rejectWithValue(
         error.response?.data?.message || "Failed to load accounts"
@@ -26,7 +26,7 @@ export const getAccountById = createAsyncThunk(
   "account/getAccountById",
   async (id, thunkAPI) => {
     try {
-      return await accountService.getAccountById(id);
+      return await accountService.get(id);
     } catch (error) {
       return thunkAPI.rejectWithValue(
         error.response?.data?.message || "Failed to load account"

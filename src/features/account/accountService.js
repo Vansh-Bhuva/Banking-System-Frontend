@@ -1,18 +1,10 @@
 import api from "../../services/api/axios";
 
-const getAccounts = async () => {
-  const response = await api.get("/api/v1/accounts");
-  return response.data;
-};
+const list = async () => (await api.get("/api/v1/accounts")).data;
 
-const getAccountById = async (accountNumber) => {
-  const response = await api.get(`/api/v1/accounts/${accountNumber}`);
-  return response.data;
-};
+const get = async (accountNumber) => (await api.get(`/api/v1/accounts/${accountNumber}`)).data;
 
-const accountService = {
-  getAccounts,
-  getAccountById,
-};
+const balance = async (accountNumber) =>
+  (await api.get(`/api/v1/accounts/${accountNumber}/balance`)).data;
 
-export default accountService;
+export default { list, get, balance };

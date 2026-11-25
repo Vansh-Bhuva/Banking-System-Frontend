@@ -28,16 +28,16 @@ export const login = createAsyncThunk(
   }
 );
 
-export const register = createAsyncThunk(
-  "auth/register",
-  async (userData, thunkAPI) => {
+export const changePassword = createAsyncThunk(
+  "auth/changePassword",
+  async (passwords, thunkAPI) => {
     try {
-      return await authService.register(userData);
+      return await authService.changePassword(passwords);
     } catch (error) {
       const message =
         error.response?.data?.message ||
         error.message ||
-        "Registration failed";
+        "Password change failed";
 
       return thunkAPI.rejectWithValue(message);
     }
@@ -51,10 +51,10 @@ const authSlice = createSlice({
 
   reducers: {
     logout: (state) => {
-  state.user = null;
-  state.token = null;
-  localStorage.removeItem("auth");
-},
+      state.user = null;
+      state.token = null;
+      localStorage.removeItem("auth");
+    },
 
     clearAuthState: (state) => {
       state.isLoading = false;
@@ -74,11 +74,12 @@ const authSlice = createSlice({
       })
 
       .addCase(login.fulfilled, (state, action) => {
-  state.isLoading = false;
-  state.isSuccess = true;
-  state.user = action.payload.user;      // ← nested user
-  state.token = action.payload.token;
-})
+        state.isLoading = false;
+        if (action.payload.stage !== "FULL") return;   // pre-auth: no session yet
+        state.isSuccess = true;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+      })
 
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;
@@ -86,22 +87,26 @@ const authSlice = createSlice({
         state.message = action.payload;
       })
 
-      // REGISTER
-      .addCase(register.pending, (state) => {
+      // CHANGE PASSWORD
+      .addCase(changePassword.pending, (state) => {
         state.isLoading = true;
         state.isError = false;
+        state.message = "";
       })
 
-      .addCase(register.fulfilled, (state) => {
+      .addCase(changePassword.fulfilled, (state, action) => {
         state.isLoading = false;
         state.isSuccess = true;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
       })
 
-      .addCase(register.rejected, (state, action) => {
+      .addCase(changePassword.rejected, (state, action) => {
         state.isLoading = false;
         state.isError = true;
         state.message = action.payload;
       });
+
   },
 });
 

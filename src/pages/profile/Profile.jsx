@@ -1,209 +1,128 @@
-import { useState } from "react";
-import { User, Mail, Phone, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { User, Mail, ShieldCheck, Clock, AlertCircle } from "lucide-react";
+import profileService from "../../features/profile/profileService";
+import { formatDate } from "../../utils/format";
 
 function Profile() {
-  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [user, setUser] = useState(null);
 
-  const [user, setUser] = useState({
-    firstName: "Vansh",
-    lastName: "Bhuva",
-    email: "vansh@example.com",
-    phone: "+91 98765 43210",
-    address: "Ahmedabad, Gujarat, India",
-  });
+  useEffect(() => {
+    profileService
+      .get()
+      .then(setUser)
+      .catch((err) =>
+        setError(err.response?.data?.message || "Failed to load profile")
+      )
+      .finally(() => setLoading(false));
+  }, []);
 
-  const handleChange = (e) => {
-    setUser({
-      ...user,
-      [e.target.name]: e.target.value,
-    });
-  };
+  if (loading) return <p className="p-6">Loading profile…</p>;
+  if (!user) return <p className="p-6 text-red-600">{error || "Failed to load"}</p>;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsEditing(false);
-    alert("Profile updated successfully (Mock)");
-  };
+  const initials = (user.name || "")
+    .split(" ")
+    .map((s) => s[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const kycBadge =
+    {
+      FULL_KYC: { icon: ShieldCheck, label: "KYC Verified", color: "text-green-600 bg-green-50" },
+      PENDING: { icon: Clock, label: "KYC Pending", color: "text-amber-600 bg-amber-50" },
+      REJECTED: { icon: AlertCircle, label: "KYC Rejected", color: "text-red-600 bg-red-50" },
+      OTP_EKYC: { icon: ShieldCheck, label: "OTP e-KYC", color: "text-blue-600 bg-blue-50" },
+    }[user.kycStatus] || { icon: Clock, label: user.kycStatus, color: "text-slate-600 bg-slate-50" };
+
+  const KycIcon = kycBadge.icon;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Manage your personal information and account details.
-        </p>
-      </div>
+      {error && (
+        <div className="bg-red-100 text-red-700 p-3 rounded text-sm">{error}</div>
+      )}
 
-      {/* Profile Header */}
+      {/* Header card */}
       <div className="rounded-xl bg-white p-6 shadow-sm">
         <div className="flex flex-col items-center gap-4 sm:flex-row">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-2xl font-bold text-blue-600">
-            {user.firstName.charAt(0)}
-            {user.lastName.charAt(0)}
+            {initials || <User />}
           </div>
-
           <div className="text-center sm:text-left">
-            <h2 className="text-xl font-bold text-slate-900">
-              {user.firstName} {user.lastName}
-            </h2>
-
-            <p className="text-sm text-slate-500">Customer</p>
-
-            <div className="mt-2 flex items-center justify-center gap-2 text-sm text-green-600 sm:justify-start">
-              <ShieldCheck size={16} />
-              Account Verified
+            <h2 className="text-xl font-bold text-slate-900">{user.name}</h2>
+            <p className="text-sm text-slate-500 capitalize">
+              {user.role?.toLowerCase()}
+            </p>
+            <div className={`mt-2 inline-flex items-center gap-2 px-2 py-1 rounded text-sm ${kycBadge.color}`}>
+              <KycIcon size={16} /> {kycBadge.label}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Personal Information */}
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-xl bg-white p-6 shadow-sm"
-      >
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Personal Information
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Your basic account information.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsEditing(!isEditing)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <Pencil size={16} />
-            {isEditing ? "Cancel" : "Edit"}
-          </button>
-        </div>
+      {/* Info — read-only */}
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-900 mb-4">
+          Personal Information
+        </h2>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          {/* First Name */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              First Name
-            </label>
-
+          <div className="sm:col-span-2">
+            <label className="mb-2 block text-sm font-medium text-slate-700">Full Name</label>
             <div className="relative">
-              <User
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
+              <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
-                name="firstName"
-                value={user.firstName}
-                onChange={handleChange}
-                disabled={!isEditing}
-                className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none disabled:bg-slate-50"
+                value={user.name || ""}
+                disabled
+                className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm bg-slate-50 text-slate-700"
               />
             </div>
           </div>
 
-          {/* Last Name */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Last Name
-            </label>
+            <label className="mb-2 block text-sm font-medium text-slate-700">Email</label>
+            <div className="relative">
+              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={user.email || ""}
+                disabled
+                className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm bg-slate-50 text-slate-700"
+              />
+            </div>
+          </div>
 
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">Role</label>
             <input
-              name="lastName"
-              value={user.lastName}
-              onChange={handleChange}
-              disabled={!isEditing}
-              className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none disabled:bg-slate-50"
+              value={user.role || ""}
+              disabled
+              className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm bg-slate-50 text-slate-700"
             />
           </div>
 
-          {/* Email */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Email
-            </label>
+            <label className="mb-2 block text-sm font-medium text-slate-700">KYC Status</label>
+            <div className={`w-full rounded-lg border border-slate-200 px-4 py-3 text-sm ${kycBadge.color}`}>
+              {kycBadge.label}
+            </div>
+          </div>
 
-            <div className="relative">
-              <Mail
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
+          {user.kycVerifiedAt && (
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">KYC Verified At</label>
               <input
-                name="email"
-                type="email"
-                value={user.email}
-                onChange={handleChange}
-                disabled={!isEditing}
-                className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none disabled:bg-slate-50"
+                value={formatDate(user.kycVerifiedAt)}
+                disabled
+                className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm bg-slate-50 text-slate-700"
               />
             </div>
-          </div>
-
-          {/* Phone */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Phone
-            </label>
-
-            <div className="relative">
-              <Phone
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
-              <input
-                name="phone"
-                value={user.phone}
-                onChange={handleChange}
-                disabled={!isEditing}
-                className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none disabled:bg-slate-50"
-              />
-            </div>
-          </div>
-
-          {/* Address */}
-          <div className="sm:col-span-2">
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Address
-            </label>
-
-            <div className="relative">
-              <MapPin
-                size={18}
-                className="absolute left-3 top-3 text-slate-400"
-              />
-
-              <textarea
-                name="address"
-                rows="3"
-                value={user.address}
-                onChange={handleChange}
-                disabled={!isEditing}
-                className="w-full resize-none rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none disabled:bg-slate-50"
-              />
-            </div>
-          </div>
+          )}
         </div>
-
-        {/* Save */}
-        {isEditing && (
-          <div className="mt-6 flex justify-end">
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Save Changes
-            </button>
-          </div>
-        )}
-      </form>
+      </div>
     </div>
   );
 }

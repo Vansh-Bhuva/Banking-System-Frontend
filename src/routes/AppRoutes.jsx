@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
-import Register from "../pages/auth/Register";
+import ApplyAccount from "../pages/auth/ApplyAccount";
+import ChangePassword from "../pages/auth/ChangePassword";
 
 import Dashboard from "../pages/dashboard/Dashboard";
 
@@ -31,7 +32,8 @@ function AppRoutes() {
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/apply" element={<ApplyAccount />} />
+        <Route path="/change-password" element={<ChangePassword />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
@@ -50,7 +52,7 @@ function AppRoutes() {
             <Route path="/transactions/:id" element={<TransactionDetails />} />
             <Route path="/transactions/:id/verify-otp" element={<VerifyOtpPage />} />
 
-            {/* Transfer */ }
+            {/* Transfer */}
             <Route path="/transfer" element={<TransferPage />} />
 
             {/* KYC */}

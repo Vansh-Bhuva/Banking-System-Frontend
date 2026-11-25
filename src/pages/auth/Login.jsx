@@ -22,7 +22,7 @@ function Login() {
     const result = await dispatch(login(data));
 
     if (login.fulfilled.match(result)) {
-      navigate("/");
+      navigate(result.payload.stage === "PASSWORD_CHANGE" ? "/change-password" : "/");
     }
   };
 
@@ -105,12 +105,9 @@ function Login() {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-500">
-          Don't have an account?{" "}
-          <Link
-            to="/register"
-            className="font-medium text-blue-600 hover:underline"
-          >
-            Create account
+          New to the bank?{" "}
+          <Link to="/apply" className="font-medium text-blue-600 hover:underline">
+            Apply for an account
           </Link>
         </p>
 

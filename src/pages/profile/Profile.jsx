@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { User, Mail, ShieldCheck, Clock, AlertCircle } from "lucide-react";
+import { User, Mail, ShieldCheck, Clock, AlertCircle, Lock } from "lucide-react";
 import profileService from "../../features/profile/profileService";
 import { formatDate } from "../../utils/format";
+import PasswordResetFlow from "../../components/auth/PasswordResetFlow";
 
 function Profile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [user, setUser] = useState(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
 
   useEffect(() => {
     profileService
@@ -122,6 +124,44 @@ function Profile() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Security — change password with email OTP */}
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Security</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Change your password using a code sent to your email.
+            </p>
+          </div>
+
+          {!showPasswordForm && (
+            <button
+              onClick={() => setShowPasswordForm(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <Lock size={16} />
+              Change password
+            </button>
+          )}
+        </div>
+
+        {/* Unmounting on close resets the flow's state */}
+        {showPasswordForm && (
+          <PasswordResetFlow
+            mode="profile"
+            onCancel={() => setShowPasswordForm(false)}
+            doneAction={
+              <button
+                onClick={() => setShowPasswordForm(false)}
+                className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm hover:bg-slate-50"
+              >
+                Close
+              </button>
+            }
+          />
+        )}
       </div>
     </div>
   );

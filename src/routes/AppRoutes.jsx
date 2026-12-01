@@ -26,6 +26,8 @@ import Profile from "../pages/profile/Profile";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import ProtectedRoute from "./ProtectedRoute";
 
+import ForgotPassword from "../pages/auth/ForgotPassword";
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -34,6 +36,7 @@ function AppRoutes() {
         <Route path="/login" element={<Login />} />
         <Route path="/apply" element={<ApplyAccount />} />
         <Route path="/change-password" element={<ChangePassword />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
@@ -63,6 +66,8 @@ function AppRoutes() {
 
             {/* Profile */}
             <Route path="/profile" element={<Profile />} />
+
+            
           </Route>
         </Route>
 

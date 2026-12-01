@@ -31,7 +31,18 @@ const changePassword = async ({ currentPassword, newPassword }) => {
   return { ...saveSession(data.token), stage: "FULL" };
 };
 
+const requestPasswordOtp = async (payload) => {
+  const { data } = await api.post("/api/auth/password/otp", payload);
+  return data;
+};
+
+const resetPassword = async (payload) => {
+  const { data } = await api.post("/api/auth/password/reset", payload);
+  return data;
+};
+
 const requestAccount = (payload) => api.post("/api/auth/account-requests", payload).then(r => r.data);
 const verifyRequestEmail = (payload) => api.post("/api/auth/account-requests/verify-email", payload).then(r => r.data);
 
-export default { login, changePassword, requestAccount, verifyRequestEmail };
+export default { login, changePassword, requestAccount, verifyRequestEmail ,requestPasswordOtp,
+  resetPassword,};

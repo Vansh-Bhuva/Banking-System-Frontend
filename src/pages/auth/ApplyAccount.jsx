@@ -102,9 +102,6 @@ function ApplyAccount() {
         {step === "form" && (
           <>
             <div className="mb-8 text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white">
-                <UserPlus size={24} />
-              </div>
               <h1 className="text-2xl font-bold text-slate-900">Apply for an Account</h1>
               <p className="mt-2 text-sm text-slate-500">
                 Submit your details. The bank will verify them and email your login.

@@ -2,10 +2,10 @@ export const formatCurrency = (n) =>
   n == null
     ? "—"
     : new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(n);
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2,
+    }).format(n);
 
 export const formatDate = (iso) => {
   if (!iso) return "—";

@@ -36,7 +36,6 @@ function Profile() {
       FULL_KYC: { icon: ShieldCheck, label: "KYC Verified", color: "text-green-600 bg-green-50" },
       PENDING: { icon: Clock, label: "KYC Pending", color: "text-amber-600 bg-amber-50" },
       REJECTED: { icon: AlertCircle, label: "KYC Rejected", color: "text-red-600 bg-red-50" },
-      OTP_EKYC: { icon: ShieldCheck, label: "OTP e-KYC", color: "text-blue-600 bg-blue-50" },
     }[user.kycStatus] || { icon: Clock, label: user.kycStatus, color: "text-slate-600 bg-slate-50" };
 
   const KycIcon = kycBadge.icon;

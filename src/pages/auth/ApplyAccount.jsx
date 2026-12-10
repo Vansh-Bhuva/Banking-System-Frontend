@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { UserPlus, MailCheck, Clock } from "lucide-react";
+import { MailCheck, Clock } from "lucide-react";
 import authService from "../../features/auth/authService";
 
 const inputCls =

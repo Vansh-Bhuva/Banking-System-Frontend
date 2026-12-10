@@ -23,7 +23,7 @@ export default function Dashboard() {
         if (accts.length > 0) {
           setSelectedAccount(accts[0]);
         }
-      } catch (e) {
+      } catch {
         setError("Failed to load accounts");
       } finally {
         setLoading(false);
@@ -111,8 +111,8 @@ export default function Dashboard() {
               key={a.id}
               onClick={() => setSelectedAccount(a)}
               className={`text-left rounded-lg shadow p-4 bg-white transition ${selectedAccount?.id === a.id
-                  ? "ring-2 ring-blue-500"
-                  : "hover:shadow-md"
+                ? "ring-2 ring-blue-500"
+                : "hover:shadow-md"
                 }`}
             >
               <p className="text-xs text-slate-500 uppercase">{a.accountType}</p>

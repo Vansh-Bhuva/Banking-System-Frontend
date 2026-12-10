@@ -66,8 +66,6 @@ function AppRoutes() {
 
             {/* Profile */}
             <Route path="/profile" element={<Profile />} />
-
-            
           </Route>
         </Route>
 

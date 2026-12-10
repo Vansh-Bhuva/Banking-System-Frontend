@@ -17,6 +17,8 @@ export const txLabel = (tx, accountNumber) =>
   isOutgoing(tx, accountNumber) ? "Sent to" : "Received from";
 
 export const txCounterparty = (tx, accountNumber) =>
-  isOutgoing(tx, accountNumber)
-    ? tx.receiverAccountNumber
-    : tx.senderAccountNumber;
+  tx.senderAccountNumber === "CASH-DEPOSIT"
+    ? "Cash deposit (bank branch)"
+    : isOutgoing(tx, accountNumber)
+      ? tx.receiverAccountNumber
+      : tx.senderAccountNumber;

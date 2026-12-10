@@ -51,7 +51,6 @@ function ApplyAccount() {
       ...data,
       name: data.name.trim(),
       email: data.email.trim().toLowerCase(),
-      pan: data.pan.toUpperCase(),
     };
     try {
       await authService.requestAccount(body);
@@ -166,33 +165,6 @@ function ApplyAccount() {
                 />
               </Field>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="Aadhaar number" error={errors.aadhaar}>
-                  <input
-                    className={inputCls}
-                    placeholder="12 digits"
-                    {...register("aadhaar", {
-                      required: "Aadhaar is required",
-                      pattern: { value: /^\d{12}$/, message: "Enter 12 digits" },
-                    })}
-                  />
-                </Field>
-
-                <Field label="PAN" error={errors.pan}>
-                  <input
-                    className={`${inputCls} uppercase`}
-                    placeholder="ABCDE1234F"
-                    {...register("pan", {
-                      required: "PAN is required",
-                      pattern: {
-                        value: /^[A-Za-z]{5}[0-9]{4}[A-Za-z]$/,
-                        message: "Invalid PAN format",
-                      },
-                    })}
-                  />
-                </Field>
-              </div>
-
               <button
                 type="submit"
                 disabled={loading}
@@ -200,6 +172,10 @@ function ApplyAccount() {
               >
                 {loading ? "Submitting..." : "Submit application"}
               </button>
+
+              <p className="text-center text-xs text-slate-500">
+                Identity verification (KYC) is completed after your account request is approved.
+              </p>
             </form>
 
             <p className="mt-6 text-center text-sm text-slate-500">

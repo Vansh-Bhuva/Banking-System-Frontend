@@ -32,7 +32,7 @@ function ChangePassword() {
   const onSubmit = async ({ currentPassword, newPassword }) => {
     const result = await dispatch(changePassword({ currentPassword, newPassword }));
     if (changePassword.fulfilled.match(result)) {
-      navigate("/");
+      navigate("/kyc");
     }
   };
 
